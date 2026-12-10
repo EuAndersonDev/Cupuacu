@@ -85,9 +85,9 @@ const getProductById = async (req, res) => {
 const decreaseStock = async (req, res) => {
     try {
         const { id } = req.params;
-        const { quantity } = req.body;
+        const quantity = Number(req.body?.quantity);
 
-        if (!quantity || quantity <= 0) {
+        if (!Number.isInteger(quantity) || quantity <= 0) {
             return res.status(400).json({ error: 'Quantidade inválida' });
         }
 

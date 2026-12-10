@@ -5,12 +5,18 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL, -- hash bcrypt, nunca texto puro
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
-INSERT INTO users VALUES ('adm', 'adm@gmail.com', '123', 'admin')
+-- Para criar o administrador: cadastre-se pela tela de registro (a senha é salva com bcrypt)
+-- e depois promova a conta:
+-- UPDATE users SET role = 'admin' WHERE email = 'seu-email@exemplo.com';
+--
+-- Banco já existente? Adicione a coluna de papel com:
+-- ALTER TABLE users ADD COLUMN role ENUM('user', 'admin') NOT NULL DEFAULT 'user';
 
 CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,

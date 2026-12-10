@@ -18,6 +18,7 @@ function Header() {
   const handleLogout = () => {
     sessionStorage.removeItem('authToken');
     sessionStorage.removeItem('userType');
+    sessionStorage.removeItem('userId');
     setIsLoggedIn(false);
     setUserType('');
     navigate('/login');

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../services/api";
 import Header from "../../components/Header";
 import {
     Container,
@@ -19,12 +19,11 @@ function Cart() {
 
     useEffect(() => {
         const fetchCartItems = async () => {
-            const userId = localStorage.getItem("userId");
-
-            if (!userId) {
+            // O usuário é identificado pelo token JWT no backend
+            if (!sessionStorage.getItem("authToken")) {
                 Swal.fire({
                     title: "Erro!",
-                    text: "User ID não encontrado.",
+                    text: "Faça login para ver seu carrinho.",
                     icon: "error",
                     confirmButtonText: "OK",
                 });
@@ -32,12 +31,7 @@ function Cart() {
             }
 
             try {
-                const response = await axios.get(
-                    "http://localhost:3000/cart/items",
-                    {
-                        params: { userId },
-                    }
-                );
+                const response = await api.get("/cart/items");
 
                 setCartItems(response.data);
             } catch (error) {
@@ -66,10 +60,7 @@ function Cart() {
 
     const handleRemoveItem = async (itemId) => {
         try {
-            const userId = localStorage.getItem("userId");
-            await axios.delete(`http://localhost:3000/cart/items/${itemId}`, {
-                params: { userId },
-            });
+            await api.delete(`/cart/items/${itemId}`);
             setCartItems((prevItems) =>
                 prevItems.filter((item) => item.id !== itemId)
             );
@@ -89,6 +80,7 @@ function Cart() {
             });
         }
     };
+    return (
         <>
             <Header />
             <Container>
@@ -108,9 +100,9 @@ function Cart() {
                             <TableRow key={item.id}>
                                 <TableCell>{item.product_name}</TableCell>
                                 <TableCell>{item.quantity}</TableCell>
-                                <TableCell>R${item.price.toFixed(2)}</TableCell>
+                                <TableCell>R${Number(item.price).toFixed(2)}</TableCell>
                                 <TableCell>
-                                    R${(item.price * item.quantity).toFixed(2)}
+                                    R${(Number(item.price) * item.quantity).toFixed(2)}
                                 </TableCell>
                                 <TableCell>
                                     <ButtonContainer>
@@ -133,6 +125,7 @@ function Cart() {
             </Container>
             <Footer />
         </>
+    );
 }
 
 export default Cart;

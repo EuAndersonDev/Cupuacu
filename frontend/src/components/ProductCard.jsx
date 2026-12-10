@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../services/api";
 import Swal from "sweetalert2";
 import PropTypes from 'prop-types';
 import {
@@ -15,14 +15,12 @@ import {
 
 const ProductCard = ({ product, onClick }) => {
     const randomDiscount = Math.floor(Math.random() * 41) + 10;
-    const userId = 1; 
     const discountedPrice = product.originalPrice * (1 - randomDiscount / 100);
 
     const handleAddToCart = async (e) => {
         e.stopPropagation(); 
         try {
-            const response = await axios.post("http://localhost:3000/cart", {
-                userId: userId,
+            const response = await api.post("/cart", {
                 productId: product.id,
                 quantity: 1,
             });
