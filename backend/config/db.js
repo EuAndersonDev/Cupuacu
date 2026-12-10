@@ -1,5 +1,5 @@
 const mysql = require("mysql2/promise");
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const connection = mysql.createPool({
     host: process.env.MYSQL_HOST,

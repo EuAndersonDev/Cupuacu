@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from "../../services/api";
 import Swal from 'sweetalert2';
 import Header from '../../components/Header';
 import { Container, Title, Input, Button, Table, TableRow, TableCell, DeleteButton, ChangeButton, ButtonContainer } from '../../styles/AdminStyles';
 import Footer from "../../components/Footer";
+
+// Escapa valores antes de colocá-los no HTML do SweetAlert (evita XSS armazenado)
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 function Admin() {
   const [products, setProducts] = useState([]);
   const [newProduct, setNewProduct] = useState({
@@ -17,7 +27,7 @@ function Admin() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/products');
+        const response = await api.get('/products');
         const products = response.data;
         setProducts(products);
       } catch (error) {
@@ -44,7 +54,7 @@ function Admin() {
     }
 
     try {
-      const response = await axios.post('http://localhost:3000/products', newProduct);
+      const response = await api.post('/products', newProduct);
       setProducts([...products, response.data]);
       setNewProduct({
         name: '',
@@ -73,7 +83,7 @@ function Admin() {
 
     if (result.isConfirmed) {
       try {
-        await axios.delete(`http://localhost:3000/products/${id}`);
+        await api.delete(`/products/${id}`);
         setProducts(products.filter(product => product.id !== id));
         Swal.fire('Excluído!', 'Produto excluído com sucesso.', 'success');
       } catch (error) {
@@ -87,11 +97,11 @@ function Admin() {
     const { value: formValues } = await Swal.fire({
       title: 'Editar Produto',
       html:
-        `<input id="swal-input1" class="swal2-input" placeholder="Nome" value="${product.name}">` +
-        `<input id="swal-input2" class="swal2-input" placeholder="Descrição" value="${product.description}">` +
-        `<input id="swal-input3" class="swal2-input" placeholder="Preço" type="number" value="${product.price}">` +
-        `<input id="swal-input4" class="swal2-input" placeholder="URL da Imagem" value="${product.image}">` +
-        `<input id="swal-input5" class="swal2-input" placeholder="Quantidade em Estoque" type="number" value="${product.stock_quantity}">`,
+        `<input id="swal-input1" class="swal2-input" placeholder="Nome" value="${escapeHtml(product.name)}">` +
+        `<input id="swal-input2" class="swal2-input" placeholder="Descrição" value="${escapeHtml(product.description)}">` +
+        `<input id="swal-input3" class="swal2-input" placeholder="Preço" type="number" value="${escapeHtml(product.price)}">` +
+        `<input id="swal-input4" class="swal2-input" placeholder="URL da Imagem" value="${escapeHtml(product.image)}">` +
+        `<input id="swal-input5" class="swal2-input" placeholder="Quantidade em Estoque" type="number" value="${escapeHtml(product.stock_quantity)}">`,
       focusConfirm: false,
       preConfirm: () => {
         return {
@@ -106,7 +116,7 @@ function Admin() {
 
     if (formValues) {
       try {
-        const response = await axios.put(`http://localhost:3000/products/${product.id}`, formValues);
+        const response = await api.put(`/products/${product.id}`, formValues);
         setProducts(products.map(p => (p.id === product.id ? response.data : p)));
         Swal.fire('Sucesso', 'Produto atualizado com sucesso!', 'success');
       } catch (error) {

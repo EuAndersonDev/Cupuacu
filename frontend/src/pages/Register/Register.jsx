@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from "../../services/api";
 import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -29,7 +29,7 @@ function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:3000/auth/register', { username, email, password });
+      const response = await api.post('/auth/register', { username, email, password });
       const data = response.data;
       if (response.status === 201) {
         // Sucesso no registro, faça algo com os dados recebidos

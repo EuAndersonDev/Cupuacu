@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from "../../services/api";
 import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -28,12 +28,13 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:3000/auth/login', { email, password });
+      const response = await api.post('/auth/login', { email, password });
       const data = response.data;
       if (response.status === 200) {
         // Sucesso no login, armazene o token e o tipo de usuário no sessionStorage
         sessionStorage.setItem('authToken', data.token);
         sessionStorage.setItem('userType', data.userType); // Armazene o tipo de usuário
+        sessionStorage.setItem('userId', String(data.userId));
         // Redirecionar para a página principal ou outra página
         Swal.fire({
             icon: "success",

@@ -1,5 +1,4 @@
-const path = require('path');
-const connection = require(path.join(__dirname, '../config/db'));
+const connection = require('../config/db');
 
 const getAll = async () => {
     const [products] = await connection.execute("SELECT * FROM products");
@@ -58,8 +57,20 @@ const decreaseStock = async (id, quantity) => {
     return result.affectedRows > 0; // Retorna true se a quantidade foi atualizada, false caso contrário
 };
 
+// Retorna um Map productId -> preço (number) para os ids informados
+const getPricesByIds = async (ids) => {
+    if (ids.length === 0) return new Map();
+    const placeholders = ids.map(() => '?').join(', ');
+    const [rows] = await connection.execute(
+        `SELECT id, price FROM products WHERE id IN (${placeholders})`,
+        ids
+    );
+    return new Map(rows.map((row) => [row.id, Number(row.price)]));
+};
+
 module.exports = {
     getAll,
+    getPricesByIds,
     createProduct,
     updateProduct,
     deleteProduct,

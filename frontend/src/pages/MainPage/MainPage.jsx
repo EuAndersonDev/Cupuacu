@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from "../../services/api";
 import Header from '../../components/Header.jsx';
 import Carrousel from '../../components/Carrousel.jsx';
 import ProductCard from '../../components/ProductCard.jsx';
@@ -14,7 +14,7 @@ function MainPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get('http://localhost:3000/products');
+        const response = await api.get('/products');
         const products = response.data;
 
         // Calcula um desconto aleatório entre 0% e 30% para cada produto

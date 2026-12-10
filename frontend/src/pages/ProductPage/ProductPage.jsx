@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import api from "../../services/api";
 import Swal from "sweetalert2";
 import {
     Container,
@@ -27,8 +27,8 @@ const ProductPage = () => {
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const response = await axios.get(
-                    `http://localhost:3000/products/${id}`
+                const response = await api.get(
+                    `/products/${id}`
                 );
                 setProduct(response.data);
                 setLoading(false);
@@ -48,7 +48,7 @@ const ProductPage = () => {
 
     const handleAddToCart = async () => {
         try {
-            await axios.post("http://localhost:3000/cart", {
+            await api.post("/cart", {
                 productId: product.id,
                 quantity: 1,
             });
@@ -78,8 +78,8 @@ const ProductPage = () => {
             navigate("/login");
         } else {
             try {
-                const response = await axios.post(
-                    `http://localhost:3000/products/${id}/decreaseStock`,
+                const response = await api.post(
+                    `/products/${id}/decreaseStock`,
                     { quantity: 1 }
                 );
 
